@@ -54,7 +54,7 @@ uint8_t				current_cat_idx;
 uint8_t				current_ent_idx;
 
 uint8_t				c_textyposstart = 6 * 0x10;
-uint8_t				c_textyposoffset = 0;
+int8_t				c_textyposoffset = 0;
 
 uint8_t				c_textypos;
 int8_t				movedir = 0;
@@ -1011,31 +1011,28 @@ void program_main_processkeyboard()
 		if(movedir == 1) // moving down - text moves up
 		{
 			c_textyposoffset -= movespeed;
-			c_textypos = verticalcenter + c_textyposstart + c_textyposoffset;
 			if(c_textyposoffset <= 0)
 			{
 				c_textyposoffset = 0;
-				c_textypos = (verticalcenter + c_textyposstart);
 				movedir = 0;
 			}
+			c_textypos = verticalcenter + c_textyposstart + c_textyposoffset;
 		}
-		else if(movedir == -1) // moving up, text moves down
+		else if(movedir == -1) // moving up - text moves down
 		{
 			c_textyposoffset += movespeed;
-			c_textypos = verticalcenter + c_textyposstart + c_textyposoffset;
 			if(c_textyposoffset >= 16)
 			{
 				c_textyposoffset = 0;
-				c_textypos = (verticalcenter + c_textyposstart);
 				program_selectedrow--;
 				program_movescreendown();
 				program_checkdrawQR();
 				movedir = 0;
 			}
+			c_textypos = verticalcenter + c_textyposstart + c_textyposoffset;
 		}
 
-		if(movedir != 0)
-			return;
+		return;
 	}
 
 	if(keyboard_modifierpressed(KEYBOARD_LEFTSHIFT) == 1 /* || keyboard_modifierpressed(KEYBOARD_RIGHTSHIFT) == 1 */)
@@ -1057,12 +1054,15 @@ void program_main_processkeyboard()
 
 		c_textyposoffset = 16 - movespeed;
 		c_textypos = verticalcenter + c_textyposstart + c_textyposoffset;
+		poke(&textyposoffset, (uint8_t)c_textyposoffset);
+		poke(&textypos, c_textypos);
+
 		program_selectedrow++;
 		program_movescreenup();
 		program_drawbottomline();
 		program_checkdrawQR();
 		movedir = 1;
-		poke(&program_selectionframe, 0); // 60 is good for switching between menus, 0 for when scrolling
+		poke(&program_selectionframe, 0);
 	}
 	else if(keyboard_keypressed(KEYBOARD_CURSORUP) == 1)
 	{
@@ -1073,6 +1073,8 @@ void program_main_processkeyboard()
 			return;
 
 		program_drawtopline();
+		c_textyposoffset = movespeed;
+		c_textypos = verticalcenter + c_textyposstart + c_textyposoffset;
 		movedir = -1;
 		poke(&program_selectionframe, 0); // 60 is good for switching between menus, 0 for when scrolling
 	}
@@ -1386,7 +1388,7 @@ void program_update()
 	if(program_mainloopstate == 0) // not waiting for anything, so do update
 	{
 		program_main_processkeyboard();
-		poke(&textyposoffset, c_textyposoffset);
+		poke(&textyposoffset, (uint8_t)c_textyposoffset);
 		poke(&textypos, c_textypos);
 	}
 	else if(program_mainloopstate == 2)

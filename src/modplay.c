@@ -1168,8 +1168,8 @@ void modplay_initmod(uint32_t address)
 		// 2 bytes - repeat point in words
 		// 2 bytes - repeat length in words
 		mp_dmacopy(address + 20 + i * 30 + 22, (uint32_t)mod_tmpbuf, 8);			// Get instrument data
-		sample_lengths      [i] = mod_tmpbuf[1] + (mod_tmpbuf[0] << 8);
-		sample_lengths      [i] <<= 1;													// Redenominate instrument length into bytes
+		sample_lengths		[i] = ((uint32_t)mod_tmpbuf[0] << 8) | (uint32_t)mod_tmpbuf[1];
+		sample_lengths		[i] <<= 1;													// Redenominate instrument length into bytes
 
 		// finetune is a signed-4bit-number. convert to signed-8-bit
 		mp_tempfinetune = mod_tmpbuf[2] & 0x0f;
