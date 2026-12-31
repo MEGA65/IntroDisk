@@ -15,6 +15,8 @@
 			.extern program_urlsprsize
 			.extern program_urlsprsize2
 
+#include "constants.h"
+
 ; ------------------------------------------------------------------------------------
 
 			.public nextrasterirqlinelo
@@ -189,7 +191,7 @@ irq_main									; IRQ that starts at lower border
 			bne irq_main_raster
 			jmp timerirqimp					; IRQ was a timer IRQ
 
-irq_main_raster:
+irq_main_raster:							; THIS IRQ ONLY RUNS ONCE!
 			asl 0xd019						; make sure that raster IRQ is aknowledged
 
 			lda #0b00010000					; enable screen
@@ -204,7 +206,8 @@ irq_main_raster:
 			jsr fadepal_increase
 			jsr faderastercolors
 			jsr fillrasters					; stick filling of rasters here for now
-			
+			jsr logoeffect
+
 			jsr keyboard_update
 			jsr program_update
 
@@ -499,6 +502,7 @@ skipselectionline:
 
 			jsr program_update_timers
 			jsr fillrasters					; stick filling of rasters here for now
+			jsr logoeffect
 			jsr keyboard_update
 
 			clc
@@ -979,6 +983,28 @@ frcloop:	lda colr,x
 			cpx #0x06
 			bne frcloop
 
+			rts
+
+; ------------------------------------------------------------------------------------
+
+logoeffect:
+
+			ldx program_framelo
+			lda id4sine,x
+			lsr a
+			lsr a
+			clc
+			adc #44
+			sta LOGOFINALSCREEN+0*RRBSCREENWIDTH2+80
+			sta LOGOFINALSCREEN+1*RRBSCREENWIDTH2+80
+			sta LOGOFINALSCREEN+2*RRBSCREENWIDTH2+80
+			sta LOGOFINALSCREEN+3*RRBSCREENWIDTH2+80
+			sta LOGOFINALSCREEN+4*RRBSCREENWIDTH2+80
+			sta LOGOFINALSCREEN+5*RRBSCREENWIDTH2+80
+			sta LOGOFINALSCREEN+6*RRBSCREENWIDTH2+80
+			sta LOGOFINALSCREEN+7*RRBSCREENWIDTH2+80
+			sta LOGOFINALSCREEN+8*RRBSCREENWIDTH2+80
+			sta LOGOFINALSCREEN+9*RRBSCREENWIDTH2+80
 			rts
 
 ; ------------------------------------------------------------------------------------

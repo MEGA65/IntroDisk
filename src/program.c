@@ -768,7 +768,7 @@ void program_init()
 
 	program_drawintroscreen();
 
-	poke(&mainlogoxposlo,   0x50);
+	poke(&mainlogoxposlo,   0x01); // can't be 0 on real HW
 	poke(&maintextxposlo,   0x50);
 	poke(&headertextxposlo, 0x50);
 	poke(&footertextxposlo, 0x50);
