@@ -171,6 +171,23 @@ $(BIN_DIR)/alldata.bin: $(BINFILES)
 	$(MEGACRUNCH) $(BIN_DIR)/id4_attrib0.bin.addr
 	$(MEGAIFFL) $(BINFILESMC) $(BIN_DIR)/alldata.bin
 
+#	crunch prgs to free up d81 space. crunched files have extension .prg.mc
+	$(MEGACRUNCH) -fc 2015 $(PRG_DIR)/alphamaze.prg
+	$(MEGACRUNCH) -fc 2017 $(PRG_DIR)/cribbage.prg
+	$(MEGACRUNCH) -fc 2015 $(PRG_DIR)/overlord.prg
+	$(MEGACRUNCH) -fc 2015 $(PRG_DIR)/snowflake!.prg
+	$(MEGACRUNCH) -fc 2012 $(PRG_DIR)/c128.prg
+	$(MEGACRUNCH) -fc 2012 $(PRG_DIR)/fcm.prg
+	$(MEGACRUNCH) -fc 2012 $(PRG_DIR)/fifthwins.prg
+	$(MEGACRUNCH) -fc 2012 $(PRG_DIR)/fullscreenscrool.prg
+	$(MEGACRUNCH) -fc 2012 $(PRG_DIR)/megasweeperdemo.prg
+	$(MEGACRUNCH) -fc 2011 $(PRG_DIR)/mandelbr8.prg
+	$(MEGACRUNCH) -fc 2040 $(PRG_DIR)/gogo65.prg
+	$(MEGACRUNCH) -fc 2040 $(PRG_DIR)/iondrift.prg
+	$(MEGACRUNCH) -fc 2055 $(PRG_DIR)/megaqix.prg
+	$(MEGACRUNCH) -fc 8000 $(PRG_DIR)/astraamp.prg
+	$(MEGACRUNCH) -fc 2040 $(PRG_DIR)/neonward.prg
+
 $(EXE_DIR)/%.o: %.s $(EXE_DIR)/c64run.prg
 	$(AS6502) --target=mega65 --core 45gs02 --list-file=$(@:%.o=%.clst) -o $@ $<
 
@@ -201,43 +218,44 @@ $(EXE_DIR)/c64run.prg: $(SRC_DIR)/c64run.asm
 
 # autoboot.c65
 
+# prgs that have been crunched need to be added to the d81 as .prg.mc
 $(EXE_DIR)/intro5.d81: $(EXE_DIR)/intro5.prg.mc  $(BIN_DIR)/alldata.bin
 	$(RM) $@
-	$(CC1541) -n "intro disk 5" -i " 2026" -d 19 -v\
+	$(CC1541) -n "intro disk 5" -i " 2027" -d 19 -v\
 	 \
 	 -f "autoboot.c65"     -w "$(EXE_DIR)/intro5.prg.mc"          \
 	 -f "introdata"        -w "$(BIN_DIR)/alldata.bin"            \
-	 -f "alpha maze"       -w "$(PRG_DIR)/alpha maze.prg"         \
+	 -f "alpha maze"       -w "$(PRG_DIR)/alphamaze.prg.mc"                  \
+	 -f "cribbage"         -w "$(PRG_DIR)/cribbage.prg.mc"                   \
+	 -f "overlord"         -w "$(PRG_DIR)/overlord.prg.mc"                   \
+	 -f "snowflake!"       -w "$(PRG_DIR)/snowflake!.prg.mc"                 \
+	 -f "c128"             -w "$(PRG_DIR)/c128.prg.mc"                       \
+	 -f "fcm"              -w "$(PRG_DIR)/fcm.prg"                        \
+	 -f "fifthwins"        -w "$(PRG_DIR)/fifthwins.prg.mc"                  \
+	 -f "fullscreenscrool" -w "$(PRG_DIR)/fullscreenscrool.prg.mc"           \
+	 -f "megasweeperdemo"  -w "$(PRG_DIR)/megasweeperdemo.prg.mc"            \
+	 -f "mandelbr8"        -w "$(PRG_DIR)/mandelbr8.prg.mc"                  \
+	 -f "gogo65"           -w "$(PRG_DIR)/gogo65.prg.mc"                     \
+	 -f "iondrift"         -w "$(PRG_DIR)/iondrift.prg.mc"                   \
+	 -f "megaqix"          -w "$(PRG_DIR)/megaqix.prg.mc"                    \
+	 -f "astraamp"         -w "$(PRG_DIR)/astraamp.prg.mc"                   \
+	 -f "neonward"         -w "$(PRG_DIR)/neonward.prg.mc"                   \
 	 -f "bugs"             -w "$(PRG_DIR)/bugs.prg"               \
-	 -f "cribbage"         -w "$(PRG_DIR)/cribbage.prg"           \
 	 -f "firework"         -w "$(PRG_DIR)/firework.prg"           \
 	 -f "use1571as8"       -w "$(PRG_DIR)/use1571as8.prg"         \
-	 -f "overlord"         -w "$(PRG_DIR)/overlord.prg"           \
 	 -f "smoothscroll"     -w "$(PRG_DIR)/smoothscroll.prg"       \
-	 -f "snowflake!"       -w "$(PRG_DIR)/snowflake!.prg"         \
-	 -f "c128"             -w "$(PRG_DIR)/c128.prg"               \
-	 -f "fcm"              -w "$(PRG_DIR)/fcm.prg"                \
 	 -f "6502fb-mega65"    -w "$(PRG_DIR)/6502fb-mega65.prg"      \
 	 -f "escape"           -w "$(PRG_DIR)/escape.prg"             \
-	 -f "fifthwins"        -w "$(PRG_DIR)/fifthwins.prg"          \
-	 -f "fullscreenscrool" -w "$(PRG_DIR)/fullscreenscrool.prg"   \
-	 -f "megasweeperdemo"  -w "$(PRG_DIR)/megasweeperdemo.prg"    \
 	 -f "bigscreen"        -w "$(PRG_DIR)/bigscreen.prg"          \
 	 -f "haiku"            -w "$(PRG_DIR)/haiku.prg"              \
 	 -f "hilbert"          -w "$(PRG_DIR)/hilbert.prg"            \
-	 -f "mandelbr8"        -w "$(PRG_DIR)/mandelbr8.prg"          \
 	 -f "matrix65"         -w "$(PRG_DIR)/matrix65.prg"           \
 	 -f "maze"             -w "$(PRG_DIR)/maze.prg"               \
 	 -f "siege"            -w "$(PRG_DIR)/siege.prg"              \
 	 -f "tankvufo"         -w "$(PRG_DIR)/tankvufo.prg"           \
 	 -f "game of life"     -w "$(PRG_DIR)/game of life.prg"       \
-	 -f "gogo65"           -w "$(PRG_DIR)/gogo65.prg"             \
-	 -f "iondrift"         -w "$(PRG_DIR)/iondrift.prg"           \
-	 -f "megaqix"          -w "$(PRG_DIR)/megaqix.prg"            \
 	 -f "1dlife"           -w "$(PRG_DIR)/1dlife.prg"             \
 	 -f "dalekattack"      -w "$(PRG_DIR)/dalekattack.prg"        \
-	 -f "astraamp"         -w "$(PRG_DIR)/astraamp.prg"           \
-	 -f "neonward"         -w "$(PRG_DIR)/neonward.prg"           \
 	 -f "basic-clock"      -w "$(PRG_DIR)/basic-clock.prg"        \
 	$@
 
