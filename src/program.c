@@ -13,6 +13,10 @@
 #include "program.h"
 #include "audio.h"
 
+#define NUM_SPECIAL_CATS		6
+#define DEMO_CAT_IDX			1
+#define MAX_BOUNCE_FRAMES		46
+
 #define NUM_SCROLL_ROWS			19
 #define NUM_VISIBLE_ROWS		(NUM_SCROLL_ROWS-2)
 #define HIGHLIGHTED_ROW			10
@@ -132,10 +136,6 @@ extern uint8_t fl_iffl_debug;
 
 // forward function declarations
 void program_drawtextscreen();
-
-#define NUM_SPECIAL_CATS		6
-#define DEMO_CAT_IDX			1
-#define MAX_BOUNCE_FRAMES		46
 
 char str[128];
 
