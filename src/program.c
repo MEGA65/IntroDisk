@@ -13,6 +13,13 @@
 #include "program.h"
 #include "audio.h"
 
+#define NUM_SCROLL_ROWS			19
+#define NUM_VISIBLE_ROWS		(NUM_SCROLL_ROWS-2)
+#define HIGHLIGHTED_ROW			10
+#define ROWS_BELOW_HIGHLIGHT	(NUM_SCROLL_ROWS - 1 - HIGHLIGHTED_ROW)
+#define ENDROW_CLAMP_THRESHOLD	(ROWS_BELOW_HIGHLIGHT + 1)
+#define TEXT_LINE_HEIGHT		16
+
 typedef struct _category
 {
 	uint16_t cat_entry_offset;
@@ -53,7 +60,7 @@ __far catentry*		program_current_entry;
 uint8_t				current_cat_idx;
 uint8_t				current_ent_idx;
 
-uint8_t				c_textyposstart = 6 * 0x10;
+uint8_t				c_textyposstart = 6 * TEXT_LINE_HEIGHT;
 int8_t				c_textyposoffset = 0;
 
 uint8_t				c_textypos;
@@ -126,9 +133,9 @@ extern uint8_t fl_iffl_debug;
 // forward function declarations
 void program_drawtextscreen();
 
-#define NUM_SPECIAL_CATS 6
-#define DEMO_CAT_IDX 1
-#define MAX_BOUNCE_FRAMES 46
+#define NUM_SPECIAL_CATS		6
+#define DEMO_CAT_IDX			1
+#define MAX_BOUNCE_FRAMES		46
 
 char str[128];
 
@@ -513,9 +520,9 @@ void program_drawtopline()
 	dma_runjob((__far char *)&dma_cleartoplinescreenram1);
 	dma_runjob((__far char *)&dma_cleartoplinescreenram2);
 
-	if(program_selectedrow - 8 >= 0)
+	if(program_selectedrow - (HIGHLIGHTED_ROW - 1) >= 0)
 	{
-		uint8_t index = program_selectedrow - 8;
+		uint8_t index = program_selectedrow - (HIGHLIGHTED_ROW - 1);
 		uint8_t row = 1;
 		if(current_ent_idx != 0xff)
 			program_drawprogramentry(row, index);
@@ -535,10 +542,10 @@ void program_drawbottomline()
 	dma_runjob((__far char *)&dma_clearbottomlinescreenram1);
 	dma_runjob((__far char *)&dma_clearbottomlinescreenram2);
 
-	if(program_selectedrow + 9 < program_numtxtentries)
+	if(program_selectedrow + ROWS_BELOW_HIGHLIGHT < program_numtxtentries)
 	{
-		uint8_t index = program_selectedrow + 9;
-		uint8_t row = 18;
+		uint8_t index = program_selectedrow + ROWS_BELOW_HIGHLIGHT;
+		uint8_t row = (NUM_VISIBLE_ROWS + 1);
 		if(current_ent_idx != 0xff)
 			program_drawprogramentry(row, index);
 		else
@@ -796,20 +803,20 @@ void program_startdrawtextscreen()
 
 	program_rowoffset = 0;
 	
-	int16_t startrow = 9 - program_selectedrow;
+	int16_t startrow = HIGHLIGHTED_ROW - program_selectedrow;
 	if(startrow < 1)
 	{
-		program_rowoffset = -startrow+1;
+		program_rowoffset = -startrow + 1;
 		startrow = 1;
 	}
 
 	int16_t endrow = startrow + program_numtxtentries;
 
-	if(program_numtxtentries - program_selectedrow < 13)
-		endrow = 9 + (program_numtxtentries - program_selectedrow);
+	if(program_numtxtentries - program_selectedrow < ENDROW_CLAMP_THRESHOLD)
+		endrow = HIGHLIGHTED_ROW + (program_numtxtentries - program_selectedrow);
 
-	if(endrow > 19)
-		endrow = 19;
+	if(endrow > NUM_SCROLL_ROWS)
+		endrow = NUM_SCROLL_ROWS;
 
 	program_deferredindex = program_rowoffset;
 	program_deferredrow = startrow;
@@ -873,20 +880,20 @@ void program_drawtextscreen()
 
 	program_rowoffset = 0;
 	
-	int16_t startrow = 9 - program_selectedrow;
+	int16_t startrow = HIGHLIGHTED_ROW - program_selectedrow;
 	if(startrow < 1)
 	{
-		program_rowoffset = -startrow+1;
+		program_rowoffset = -startrow + 1;
 		startrow = 1;
 	}
 
 	int16_t endrow = startrow + program_numtxtentries;
 
-	if(program_numtxtentries - program_selectedrow < 13)
-		endrow = 9 + (program_numtxtentries - program_selectedrow);
+	if(program_numtxtentries - program_selectedrow < ENDROW_CLAMP_THRESHOLD)
+		endrow = HIGHLIGHTED_ROW + (program_numtxtentries - program_selectedrow);
 
-	if(endrow > 19)
-		endrow = 19;
+	if(endrow > NUM_SCROLL_ROWS)
+		endrow = NUM_SCROLL_ROWS;
 
 	uint8_t index = program_rowoffset;
 	if(current_ent_idx == 0xff)
@@ -971,7 +978,7 @@ void set_intro4_d81_filename()
 		poke(&mountname+i, intro4d81string[i]);
 }
 
-void program_setintro4_names()
+void program_setintro_names()
 {
 	set_default_rom_filename();
 	set_intro4_d81_filename();
@@ -1031,7 +1038,7 @@ void program_main_processkeyboard()
 		else if(movedir == -1) // moving up - text moves down
 		{
 			c_textyposoffset += movespeed;
-			if(c_textyposoffset >= 16)
+			if(c_textyposoffset >= TEXT_LINE_HEIGHT)
 			{
 				c_textyposoffset = 0;
 				program_selectedrow--;
@@ -1062,7 +1069,7 @@ void program_main_processkeyboard()
 		if(program_selectedrow == program_numtxtentries-1)
 			return;
 
-		c_textyposoffset = 16 - movespeed;
+		c_textyposoffset = TEXT_LINE_HEIGHT - movespeed;
 		c_textypos = verticalcenter + c_textyposstart + c_textyposoffset;
 		poke(&textyposoffset, (uint8_t)c_textyposoffset);
 		poke(&textypos, c_textypos);

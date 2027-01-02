@@ -415,7 +415,7 @@ waitras2:	cmp 0xd012
 
 			clc
 			lda verticalcenterhalf
-			adc #14*8
+			adc #15*8
 			sec
 			sbc program_realhw
 			sta 0xd012

@@ -20,7 +20,7 @@
 			.extern fnts_row
 			.extern fnts_column
 
-			.extern program_setintro4_names
+			.extern program_setintro_names
 
 ; ------------------------------------------------------------------------------------
 
@@ -413,7 +413,7 @@ clear_bank0:
 
 reload_intro4
 		jsr program_fakewait
-		jsr program_setintro4_names
+		jsr program_setintro_names
 		lda #0x01
 		sta wasautoboot
 		lda #0x00
